@@ -62,9 +62,9 @@ namespace BasicGraphicsEngine
             Vector3 dir = _endPoint - _position;
             float len = dir.Length();
             Vector3 xDir = new Vector3(1, 0, 0);
-            float deviation = (float)Math.Acos(Vector3.Dot(dir, xDir) / len);
+            float deviation = (float)Math.Atan2(dir.Y, dir.X);
 
-            Vector3 startVertex = new Vector3(0, _thickness, 0);
+            Vector3 startVertex = new Vector3(0, _thickness / 2, 0);
             Vector3 endVertex = new Vector3(len, 0, dir.Z);
             SetBaseGeometry([
                 startVertex,
@@ -73,13 +73,7 @@ namespace BasicGraphicsEngine
                 endVertex + startVertex
             ]);
 
-            Vector3 crossProd = Vector3.Cross(xDir, dir);
-            int sign = 1;
-            if (crossProd.Z < 0)
-            { 
-                sign = -1;
-            }
-            RotateBaseGeometry(sign * float.RadiansToDegrees(deviation));
+            RotateBaseGeometry(float.RadiansToDegrees(deviation));
         }
 
         override internal float[] CreateVertexData()
@@ -108,24 +102,26 @@ namespace BasicGraphicsEngine
         }
 
         new public void SetRotationAngle(float rotationAngle)
-        { 
+        {
             base.SetRotationAngle(rotationAngle);
 
-            
-            float len = _endPoint.Length();
-            _endPoint.X = len * (float)Math.Cos(float.DegreesToRadians(rotationAngle));
-            _endPoint.Y = len * (float)Math.Sin(float.DegreesToRadians(rotationAngle));
+
+            float len = GetLength();
+            _endPoint.X = _position.X + len * (float)Math.Cos(float.DegreesToRadians(rotationAngle));
+            _endPoint.Y = _position.Y + len * (float)Math.Sin(float.DegreesToRadians(rotationAngle));
+
+            UpdateBaseGeometry();
         }
 
         public void SetEndPoint(Vector3 endPoint)
-        { 
+        {
             _endPoint = endPoint;
 
             UpdateBaseGeometry();
         }
 
         public void SetEndPoint(float x, float y, float z)
-        { 
+        {
             SetEndPoint(new Vector3(x, y, z));
         }
 
@@ -140,20 +136,25 @@ namespace BasicGraphicsEngine
         }
 
         public void SetThickness(float thickness)
-        { 
+        {
             _thickness = thickness;
 
             UpdateBaseGeometry();
         }
 
         public Vector3 GetEndPoint()
-        { 
-            return _position + _endPoint;
+        {
+            return _endPoint;
         }
 
         public float GetThickness()
-        { 
+        {
             return _thickness;
+        }
+
+        public float GetLength()
+        {
+            return (_endPoint - _position).Length();
         }
     }
 }
